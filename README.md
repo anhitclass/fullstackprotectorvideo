@@ -1,0 +1,225 @@
+﻿# Secure Video Platform (VaultStream)
+
+A full-stack demo project for uploading, encrypting, and streaming videos using **React**, **Node.js/Express**, **HLS**, and **FFmpeg**.
+
+It includes:
+- a public video player at `/`
+- an admin dashboard at `/admin`
+- HLS playlist generation with AES-128 encryption
+- simple token-based protection for playback and admin APIs
+
+> **Note:** This project is a good prototype/demo for protected streaming workflows. The current authentication setup uses a hardcoded token and is **not production-ready**.
+
+---
+
+## Features
+
+- 🔐 **Protected HLS streaming** using token-checked API routes
+- 🎬 **Video upload panel** with drag-and-drop support
+- ⚙️ **Automatic HLS conversion** via FFmpeg
+- 🗝️ **AES-128 key generation** for encrypted segments
+- 📦 **Video metadata storage** in `backend/videos/meta.json`
+- 🗑️ **Delete uploaded videos** from the admin panel
+- 📱 **Responsive playback UI** with HLS.js
+- 🛡️ **Best-effort browser protections** such as context-menu blocking and shortcut restrictions
+
+---
+
+## Tech Stack
+
+| Layer | Technology |
+|---|---|
+| Frontend | React, React Router, HLS.js |
+| Backend | Node.js, Express, Multer |
+| Video Processing | FFmpeg |
+| Streaming Format | HLS (`.m3u8` + `.ts`) |
+
+---
+
+## Project Structure
+
+```text
+secure-video-platform-fixed/
+├── backend/
+│   ├── middleware/
+│   │   └── auth.js
+│   ├── routes/
+│   │   ├── admin.js
+│   │   └── video.js
+│   ├── uploads_tmp/
+│   ├── videos/
+│   ├── package.json
+│   └── server.js
+├── frontend/
+│   ├── public/
+│   ├── src/
+│   │   ├── App.js
+│   │   ├── AdminPanel.js
+│   │   ├── VideoPlayer.js
+│   │   └── api.js
+│   └── package.json
+└── README.md
+```
+
+---
+
+## How It Works
+
+1. Admin uploads a video from `/admin`
+2. Backend stores the raw upload temporarily in `backend/uploads_tmp`
+3. FFmpeg converts the file into HLS format
+4. AES-128 encryption key and playlist files are generated
+5. Metadata is saved in `backend/videos/meta.json`
+6. The frontend fetches the playlist and plays it using HLS.js
+
+---
+
+## Prerequisites
+
+Before running the project, make sure you have:
+
+- **Node.js** (v18+ recommended)
+- **npm**
+- **FFmpeg** installed and available in your system `PATH`
+
+To verify FFmpeg:
+
+```bash
+ffmpeg -version
+```
+
+---
+
+## Installation & Setup
+
+### 1) Clone the repository
+
+```bash
+git clone https://github.com/tanuj0111/Video_Protector.git
+cd secure-video-platform-fixed
+```
+
+### 2) Install backend dependencies
+
+```bash
+cd backend
+npm install
+```
+
+### 3) Install frontend dependencies
+
+```bash
+cd ../frontend
+npm install
+```
+
+---
+
+## Run the Project
+
+### Start the backend
+
+From the `backend` folder:
+
+```bash
+node server.js
+```
+
+The backend runs on:
+
+```text
+http://localhost:5001
+```
+
+### Start the frontend
+
+From the `frontend` folder:
+
+```bash
+npm start
+```
+
+The frontend runs on:
+
+```text
+http://localhost:3000
+```
+
+---
+
+## App Routes
+
+| Route | Purpose |
+|---|---|
+| `/` | Video playback page |
+| `/admin` | Admin upload/delete dashboard |
+
+---
+
+## API Endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| `GET` | `/api/admin/videos` | Fetch uploaded video list |
+| `POST` | `/api/admin/upload` | Upload and convert a video |
+| `DELETE` | `/api/admin/videos/:id` | Delete a video |
+| `GET` | `/api/video/:videoId/playlist.m3u8` | Serve protected HLS playlist |
+| `GET` | `/api/video/:videoId/:file` | Serve playlist segments and key files |
+
+> These routes expect the token currently used in `backend/middleware/auth.js` and `frontend/src/api.js`.
+
+---
+
+## Important Configuration
+
+### Default backend port
+
+The server is currently configured in `backend/server.js`:
+
+```js
+const PORT = 5001;
+```
+
+### Demo auth token
+
+The current token is:
+
+```text
+secure_token_123
+```
+
+If you change it, update both:
+- `backend/middleware/auth.js`
+- `frontend/src/api.js`
+
+---
+
+## Notes for Production Use
+
+This repository is currently a **demo/prototype**. Before production deployment, consider upgrading:
+
+- hardcoded token auth → JWT/session-based auth
+- open CORS policy → restricted origins
+- local file storage → cloud/object storage
+- plain metadata file → database
+- client-side protections → stronger DRM or platform-level controls
+
+---
+
+## Recommended `.gitignore`
+
+Do not commit generated or dependency-heavy folders such as:
+
+```gitignore
+node_modules/
+frontend/node_modules/
+backend/node_modules/
+backend/uploads_tmp/
+backend/videos/
+```
+
+---
+
+## License
+
+This project is currently for learning/demo use.
